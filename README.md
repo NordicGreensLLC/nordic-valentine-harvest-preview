@@ -1,12 +1,12 @@
 # Nordic Greens — Valentine's 2027 Mouse-Harvest Effect
 
 Standalone drop-in microgreen tray background effect for **Nordic Greens** (`nordicgreensllc.com`).
-Version 5 is one photoreal black seedling tray of Red Acre Cabbage, viewed from about 40 degrees above, lying across the lower background behind the page in perspective. Its near corners meet the left and right sides of the screen, and the page background remains visible around it. The same images are used on desktop and phones. Sweeping the mouse reveals a matching cut-stubble photo of the same tray; the cut fades and the greens grow back.
+Version 6 is one photoreal heart-shaped black seedling tray of Red Acre Cabbage, with its natural purple stems and green heart-shaped leaves, viewed from about 40 degrees above and lying in the lower background in perspective. Its widest near points meet the left and right sides of the screen. Soft pink hearts drift slowly behind the tray. The tray and the hearts both stay behind the page content. The same images are used on desktop and phones. Sweeping the mouse reveals a matching cut-stubble photo of the same tray; the cut fades and the greens grow back.
 
 ## Files
 - `harvest.js` — standalone zero-dependency script
 - `assets/tray-full.webp`, `assets/tray-cut.webp` — the full tray and the harvested tray
-- `assets/leaf-a.webp`, `assets/leaf-b.webp` — photoreal heart leaves that fly off when cut
+- `assets/heart-rose.webp`, `assets/heart-pink.webp` — glossy pink hearts that float behind the tray and burst up when the tray is harvested
 - `assets/scissors.webp` — scissors cursor
 - `index.html` — private dark-purple storefront preview (`noindex`)
 
@@ -26,7 +26,10 @@ NordicHarvest.start({
   assetBase: './assets/', // Base URL/path to the WebP sprites
   cursor: true,           // Desktop scissors cursor; native pointer stays on links and buttons
   mobileAuto: true,       // On touch devices (hover: none), gently self-snip 2–3 shoots every few seconds, with sway, gust and shimmer still running (false = static trays)
-  container: null         // Optional container element (defaults to fixed on document.body)
+  container: null,        // Optional container element (defaults to fixed on document.body)
+  hearts: true,           // Gentle pink hearts floating behind the tray (false turns them off)
+  heartColor: null,       // Optional CSS color; shifts the pink hearts toward that hue. Leave null for the natural pink
+  heartHue: 0             // Optional extra hue rotation in degrees, applied on top of heartColor
 });
 
 NordicHarvest.stop();
