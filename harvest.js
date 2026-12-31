@@ -1,11 +1,11 @@
 (function(root){
 'use strict';
-/* Nordic Greens Valentine harvest, v4.
-   One photoreal Red Acre Cabbage tray fills the viewport background,
-   with its four corners at the four corners of the screen. Sweeping the mouse reveals the matching
+/* Nordic Greens Valentine harvest, v5.
+   One photoreal Red Acre Cabbage tray lies in perspective across the lower
+   background. Its near corners meet the left and right sides of the screen. Sweeping the mouse reveals the matching
    cut-stubble photo through a mask; the mask fades and the tray regrows.
    The layer never receives pointer events. */
-var DEFAULTS={heightVh:70,density:1,regrowSeconds:7,glow:true,zIndex:null,placement:'background',assetBase:'./assets/',mobileAuto:true,cursor:true,container:null,opacity:0.92,trayScale:1,fit:'screen'};
+var DEFAULTS={heightVh:70,density:1,regrowSeconds:7,glow:true,zIndex:null,placement:'background',assetBase:'./assets/',mobileAuto:true,cursor:true,container:null,opacity:0.92,trayScale:1,fit:'width'};
 var state=null;
 var TAU=Math.PI*2;
 function clamp(v,a,b){return v<a?a:v>b?b:v}
@@ -13,20 +13,12 @@ function rand(a,b){return a+Math.random()*(b-a)}
 var FILES={full:'tray-full.webp',cut:'tray-cut.webp',leafA:'leaf-a.webp',leafB:'leaf-b.webp',snip:'scissors.webp'};
 function loadImages(base,portrait,cb){
   var files=Object.assign({},FILES);
-  if(portrait){files.full='tray-full-portrait.webp';files.cut='tray-cut-portrait.webp'}
   var keys=Object.keys(files),imgs={},done=0,b=base.charAt(base.length-1)==='/'?base:base+'/';
   keys.forEach(function(k){
     var im=new Image();im.decoding='async';
-    var finished=false;
-    function finish(){if(!finished){finished=true;if(++done===keys.length)cb(imgs)}}
-    im.onload=finish;
-    im.onerror=function(){
-      if(portrait&&(k==='full'||k==='cut')){
-        im.onerror=finish;
-        im.src=b+FILES[k]+'?v=4';
-      }else finish();
-    };
-    im.src=b+files[k]+'?v=4';imgs[k]=im;
+    function finish(){if(++done===keys.length)cb(imgs)}
+    im.onload=finish;im.onerror=finish;
+    im.src=b+files[k]+'?v=5';imgs[k]=im;
   });
 }
 function makeCanvas(w,h){
@@ -36,11 +28,18 @@ function makeCanvas(w,h){
 }
 function layout(st){
   var im=st.imgs.full;
-  var iw=im&&im.naturalWidth?im.naturalWidth:1280;
-  var ih=im&&im.naturalHeight?im.naturalHeight:720;
+  var iw=im&&im.naturalWidth?im.naturalWidth:1217;
+  var ih=im&&im.naturalHeight?im.naturalHeight:490;
   var aspect=iw/ih;
   var w=st.w,h=st.h;
-  if(st.opts.fit!=='lower'){
+  if(st.opts.fit!=='lower'&&st.opts.fit!=='screen'){
+    // Uniform scaling: the near corners meet both side edges.
+    var ww=w,wh=w/aspect;
+    var gap=Math.min(Math.max(8,h*0.03),Math.max(0,h-wh));
+    st.tray={dx:0,dy:h-wh-gap,dw:ww,dh:wh,iw:iw,ih:ih};
+    return;
+  }
+  if(st.opts.fit==='screen'){
     var scale=Math.max(1,clamp(Number(st.opts.trayScale)||1,0.4,1.4));
     var fw=w*scale,fh=h*scale;
     st.tray={dx:(w-fw)/2,dy:(h-fh)/2,dw:fw,dh:fh,iw:iw,ih:ih};
@@ -61,7 +60,8 @@ function toImage(st,x,y){
 }
 function overTray(st,x,y){
   var t=st.tray;if(!t)return false;
-  if(x<t.dx-8||y<t.dy-8||x>t.dx+t.dw+8||y>t.dy+t.dh+8)return false;
+  var tolerance=st.opts.fit==='width'?0:8;
+  if(x<t.dx-tolerance||y<t.dy-tolerance||x>t.dx+t.dw+tolerance||y>t.dy+t.dh+tolerance)return false;
   var p=toImage(st,x,y);
   var a=st.alpha;
   if(!a)return true;
@@ -283,12 +283,13 @@ function start(userOpts){
     if(st.cursor)updateCursor(e);
     if(st.isTouch||st.reducedMotion||!st.tray)return;
     var rect=canvas.getBoundingClientRect();
-    var x=e.clientX-rect.left,y=e.clientY-rect.top,now=performance.now();
+    var x=(e.clientX-rect.left)*(rect.width?st.w/rect.width:1),y=(e.clientY-rect.top)*(rect.height?st.h/rect.height:1),now=performance.now();
     if(st.lastPtr&&now-st.lastPtr.t<220){
       var dtSec=Math.max(0.008,(now-st.lastPtr.t)/1000);
       var vx=(x-st.lastPtr.x)/dtSec,vy=(y-st.lastPtr.y)/dtSec;
       var speed=Math.hypot(vx,vy);
-      if(speed>30&&(overTray(st,x,y)||overTray(st,st.lastPtr.x,st.lastPtr.y))){
+      var hit=opts.fit==='width'?overTray(st,x,y):(overTray(st,x,y)||overTray(st,st.lastPtr.x,st.lastPtr.y));
+        if(speed>30&&hit){
         var basis=opts.fit!=='lower'?Math.min(st.w,620):st.tray.dw;
         var radius=clamp(basis*0.065+speed*0.012,opts.fit!=='lower'?30:basis*0.035,opts.fit!=='lower'?95:basis*0.11);
         addStroke(st,st.lastPtr.x,st.lastPtr.y,x,y,radius,speed);
@@ -316,7 +317,7 @@ function start(userOpts){
   }
   function onLeave(){if(st.cursor){st.cursor.on=false;document.documentElement.classList.remove('nh-cursor')}}
   var loadingPortrait=false;
-  function wantsPortrait(){return opts.fit!=='lower'&&st.h>st.w*1.05}
+  function wantsPortrait(){return false}
   function loadForSize(portrait){
     loadingPortrait=true;
     loadImages(opts.assetBase,portrait,function(imgs){
@@ -368,6 +369,7 @@ function start(userOpts){
   st.cleanup=function(){
     window.removeEventListener('pointermove',onPointerMove);
     window.removeEventListener('resize',onResize);
+    window.removeEventListener('orientationchange',onResize);
     document.removeEventListener('visibilitychange',onVis);
     document.documentElement.removeEventListener('mouseleave',onLeave);
     clearTimeout(st.resizeTimer);
@@ -379,6 +381,7 @@ function start(userOpts){
   };
   window.addEventListener('pointermove',onPointerMove,{passive:true});
   window.addEventListener('resize',onResize,{passive:true});
+  window.addEventListener('orientationchange',onResize,{passive:true});
   document.addEventListener('visibilitychange',onVis);
   document.documentElement.addEventListener('mouseleave',onLeave);
   sizeCanvas();

@@ -1,12 +1,11 @@
 # Nordic Greens — Valentine's 2027 Mouse-Harvest Effect
 
 Standalone drop-in microgreen tray background effect for **Nordic Greens** (`nordicgreensllc.com`).
-Version 4 is one photoreal black seedling tray of Red Acre Cabbage that fills the background behind the page, with its four corners at the four corners of the screen. Sweeping the mouse reveals a matching cut-stubble photo of the same tray; the cut fades and the greens grow back.
+Version 5 is one photoreal black seedling tray of Red Acre Cabbage, viewed from about 40 degrees above, lying across the lower background behind the page in perspective. Its near corners meet the left and right sides of the screen, and the page background remains visible around it. The same images are used on desktop and phones. Sweeping the mouse reveals a matching cut-stubble photo of the same tray; the cut fades and the greens grow back.
 
 ## Files
 - `harvest.js` — standalone zero-dependency script
 - `assets/tray-full.webp`, `assets/tray-cut.webp` — the full tray and the harvested tray
-- `assets/tray-full-portrait.webp`, `assets/tray-cut-portrait.webp` — portrait versions for phones (falls back to the landscape tray if absent)
 - `assets/leaf-a.webp`, `assets/leaf-b.webp` — photoreal heart leaves that fly off when cut
 - `assets/scissors.webp` — scissors cursor
 - `index.html` — private dark-purple storefront preview (`noindex`)
@@ -14,11 +13,12 @@ Version 4 is one photoreal black seedling tray of Red Acre Cabbage that fills th
 ## API
 ```js
 NordicHarvest.start({
-  fit: 'screen',          // 'screen' fills the viewport; 'lower' uses the previous lower-background layout
+  fit: 'width',           // Default. Uniform scale with near corners at the left and right sides.
+                          // 'screen' stretches the tray over the viewport; 'lower' uses the smaller lower tray
   heightVh: 70,           // Only used when fit is 'lower'
   density: 1,             // Accepted for compatibility; the single tray ignores it
   opacity: 0.92,          // Tray opacity, so page content stays easy to read
-  trayScale: 1,           // Tray size multiplier (minimum 1 when fit is 'screen')
+  trayScale: 1,           // Tray size multiplier for 'screen' (minimum 1) and 'lower'; ignored by 'width'
   regrowSeconds: 7,       // Seconds for new shoots to emerge & unfold
   glow: true,             // Subtle cyan T5 LED grow-light wash
   zIndex: 0,              // CSS z-index (default 0 for background, 30 for overlay)
@@ -49,6 +49,7 @@ NordicHarvest.stop();
         var sample = "{{ 'tray-full.webp' | asset_url }}";
         var base = sample.slice(0, sample.lastIndexOf('/') + 1);
         NordicHarvest.start({
+          fit: 'width',
           heightVh: 70,
           density: 1,
           regrowSeconds: 7,
