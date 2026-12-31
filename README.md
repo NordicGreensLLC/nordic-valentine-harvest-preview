@@ -1,19 +1,19 @@
 # Nordic Greens — Valentine's 2027 Mouse-Harvest Effect
 
 Standalone drop-in microgreen tray background effect for **Nordic Greens** (`nordicgreensllc.com`).
-Version 6 is one photoreal heart-shaped black seedling tray of Red Acre Cabbage, with its natural purple stems and green heart-shaped leaves, viewed from about 40 degrees above and lying in the lower background in perspective. Its widest near points meet the left and right sides of the screen. Soft pink hearts drift slowly behind the tray. The tray and the hearts both stay behind the page content. The same images are used on desktop and phones. Sweeping the mouse reveals a matching cut-stubble photo of the same tray; the cut fades and the greens grow back.
+Version 7 is one photoreal heart-shaped black seedling tray of Red Acre Cabbage, with its natural purple stems and green heart-shaped leaves, viewed from about 40 degrees above and lying in the lower background in perspective. It is centered horizontally along the bottom. Its width is close to the full viewport, unless the height requires a smaller uniform scale so the whole heart remains visible with a small margin. Soft pink hearts drift slowly behind the tray. The tray and the hearts both stay behind the page content. The same images are used on desktop and phones. Sweeping the mouse reveals a matching cut-stubble photo of the same tray; the cut fades and the greens grow back.
 
 ## Files
 - `harvest.js` — standalone zero-dependency script
 - `assets/tray-full.webp`, `assets/tray-cut.webp` — the full tray and the harvested tray
-- `assets/heart-rose.webp`, `assets/heart-pink.webp` — glossy pink hearts that float behind the tray and burst up when the tray is harvested
+- `assets/heart-rose.webp`, `assets/heart-pink.webp` — glossy pink hearts that float behind the tray, each with a random opacity between 0.25 and 0.65
 - `assets/scissors.webp` — scissors cursor
 - `index.html` — private dark-purple storefront preview (`noindex`)
 
 ## API
 ```js
 NordicHarvest.start({
-  fit: 'width',           // Default. Uniform scale with near corners at the left and right sides.
+  fit: 'width',           // Default. Full heart centered at the bottom, scaled uniformly to fit the viewport.
                           // 'screen' stretches the tray over the viewport; 'lower' uses the smaller lower tray
   heightVh: 70,           // Only used when fit is 'lower'
   density: 1,             // Accepted for compatibility; the single tray ignores it

@@ -1,8 +1,8 @@
 (function(root){
 'use strict';
-/* Nordic Greens Valentine harvest, v6.
+/* Nordic Greens Valentine harvest, v7.
    One photoreal Red Acre Cabbage tray lies in perspective across the lower
-   background. Its near corners meet the left and right sides of the screen. Sweeping the mouse reveals the matching
+   background. The whole heart is centered near the bottom and always fits inside the viewport. Sweeping the mouse reveals the matching
    cut-stubble photo through a mask; the mask fades and the tray regrows.
    The layer never receives pointer events. */
 var DEFAULTS={heightVh:70,density:1,regrowSeconds:7,glow:true,zIndex:null,placement:'background',assetBase:'./assets/',mobileAuto:true,cursor:true,container:null,opacity:0.92,trayScale:1,fit:'width',hearts:true,heartColor:null,heartHue:0};
@@ -18,7 +18,7 @@ function loadImages(base,portrait,cb){
     var im=new Image();im.decoding='async';
     function finish(){if(++done===keys.length)cb(imgs)}
     im.onload=finish;im.onerror=finish;
-    im.src=b+files[k]+'?v=6';imgs[k]=im;
+    im.src=b+files[k]+'?v=7';imgs[k]=im;
   });
 }
 function makeCanvas(w,h){
@@ -33,10 +33,12 @@ function layout(st){
   var aspect=iw/ih;
   var w=st.w,h=st.h;
   if(st.opts.fit!=='lower'&&st.opts.fit!=='screen'){
-    // Uniform scaling: the near corners meet both side edges.
-    var ww=w,wh=w/aspect;
-    var gap=Math.min(Math.max(8,h*0.03),Math.max(0,h-wh));
-    st.tray={dx:0,dy:h-wh-gap,dw:ww,dh:wh,iw:iw,ih:ih};
+    // Uniform scaling, keeping the whole heart visible with a small margin.
+    var bottom=Math.min(Math.max(8,h*0.025),h*0.1);
+    var top=Math.min(Math.max(12,h*0.055),h*0.1);
+    var side=Math.min(8,w*0.02);
+    var ww=Math.min(w-2*side,(h-bottom-top)*aspect),wh=ww/aspect;
+    st.tray={dx:(w-ww)/2,dy:h-wh-bottom,dw:ww,dh:wh,iw:iw,ih:ih};
     return;
   }
   if(st.opts.fit==='screen'){
@@ -74,21 +76,6 @@ function addStroke(st,x1,y1,x2,y2,radius,speed){
   var r=radius*(t.iw/t.dw);
   st.strokes.push({x1:a.x,y1:a.y,x2:b.x,y2:b.y,r:r,screenR:radius,born:st.clock});
   if(st.strokes.length>80)st.strokes.shift();
-  var dir=x2>=x1?1:-1;
-  var n=speed>700?3:2;
-  for(var i=0;i<n;i++){
-    st.particles.push({
-      key:Math.random()<0.5?'heartRose':'heartPink',
-      x:(x1+x2)/2+rand(-10,10),y:(y1+y2)/2+rand(-8,4),
-      vx:dir*rand(30,120)+clamp((x2-x1)*8,-180,180),
-      vy:-rand(140,260),
-      rot:rand(-0.5,0.5),vr:dir*rand(2.2,6),
-      flut:rand(0,TAU),fs:rand(6,10),
-      size:clamp(t.dw*rand(0.045,0.07),16,42),
-      flip:Math.random()<0.5?1:-1,life:0,maxLife:rand(1.4,2.1),drift:rand(0,TAU)
-    });
-  }
-  if(st.particles.length>36)st.particles.splice(0,st.particles.length-36);
 }
 function paintMask(st){
   var m=st.mask,ctx=m.ctx,t=st.tray,reg=Math.max(1.5,st.opts.regrowSeconds||7);
@@ -177,7 +164,7 @@ function seedAmbient(st){
       sway:rand(6,16),phase:rand(0,TAU),spd:rand(0.3,0.6),
       rot:rand(-0.4,0.4),vr:rand(-0.2,0.2),
       flut:rand(0,TAU),fs:rand(1.2,2.2),
-      alpha:rand(0.7,0.95),flip:Math.random()<0.5?1:-1
+      alpha:rand(0.25,0.65),flip:Math.random()<0.5?1:-1
     });
   }
 }
@@ -192,7 +179,7 @@ function drawAmbient(st,dt){
     h.x+=Math.sin(h.phase)*h.sway*dt;
     h.rot+=h.vr*dt;
     h.flut+=h.fs*dt;
-    if(h.y<-h.size){var pos=pickOutside(st);h.y=Math.max(pos.y,st.h*0.75);h.x=pos.x}
+    if(h.y<-h.size){h.alpha=rand(0.25,0.65);var pos=pickOutside(st);h.y=Math.max(pos.y,st.h*0.75);h.x=pos.x}
     if(h.x<-h.size)h.x=st.w+h.size;
     if(h.x>st.w+h.size)h.x=-h.size;
     var im=st.imgs[h.key];
@@ -248,33 +235,6 @@ function drawTray(st,still){
   ctx.drawImage(scene.c,t.dx,t.dy,t.dw,t.dh);
   ctx.restore();
 }
-function drawParticles(st,dt,still){
-  var ctx=st.ctx;
-  for(var j=st.particles.length-1;j>=0;j--){
-    var pt=st.particles[j];
-    if(!still)pt.life+=dt;
-    if(pt.life>=pt.maxLife){st.particles.splice(j,1);continue}
-    var frac=pt.life/pt.maxLife;
-    if(!still){
-      pt.vy+=380*dt;
-      pt.vx+=Math.sin(pt.life*3.1+pt.drift)*40*dt;
-      pt.vx*=Math.pow(0.55,dt);
-      if(pt.vy>36)pt.vy*=Math.pow(0.62,dt);
-      pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;
-      pt.rot+=pt.vr*dt;pt.flut+=pt.fs*dt;
-    }
-    var la=frac<0.7?1:1-(frac-0.7)/0.3;
-    var im=st.imgs[pt.key];
-    if(im&&im.naturalWidth){
-      var lw=pt.size,lh=lw/(im.naturalWidth/im.naturalHeight);
-      var fx=0.35+0.65*Math.abs(Math.cos(pt.flut));
-      ctx.save();ctx.globalAlpha=clamp(la,0,1)*clamp(st.opts.opacity==null?0.92:st.opts.opacity,0.15,1);
-      ctx.filter=heartFilter(st.opts);
-      ctx.translate(pt.x,pt.y);ctx.rotate(pt.rot);ctx.scale(pt.flip*fx,1);
-      ctx.drawImage(im,-lw*0.5,-lh*0.5,lw,lh);ctx.restore();
-    }
-  }
-}
 var INTERACTIVE='a,button,input,select,textarea,label,summary,[role="button"],[role="link"],[onclick],[contenteditable="true"]';
 function drawCursor(st){
   var c=st.cursor;if(!c)return;
@@ -299,7 +259,6 @@ function render(st,dt){
   var still=st.reducedMotion;
   if(!still)drawAmbient(st,dt);
   drawTray(st,still);
-  if(!still)drawParticles(st,dt,false);
   drawCursor(st);
 }
 function prepBuffers(st){
@@ -327,7 +286,7 @@ function start(userOpts){
   canvas.style.cssText='position:'+(isFixed?'fixed':'absolute')+';left:0;right:0;bottom:0;width:100%;pointer-events:none;user-select:none;-webkit-user-select:none;z-index:'+z+';display:block';
   parent.appendChild(canvas);
   var ctx=canvas.getContext('2d');
-  var st={opts:opts,canvas:canvas,ctx:ctx,w:0,h:0,strokes:[],particles:[],imgs:{},isTouch:isTouch,reducedMotion:reducedMotion,rafId:0,lastTime:0,lastPtr:null,mobileTimer:rand(1.6,2.6),destroyed:false,resizeTimer:0,cursor:null,styleEl:null,clock:0,tray:null,alpha:null,ambient:null};
+  var st={opts:opts,canvas:canvas,ctx:ctx,w:0,h:0,strokes:[],imgs:{},isTouch:isTouch,reducedMotion:reducedMotion,rafId:0,lastTime:0,lastPtr:null,mobileTimer:rand(1.6,2.6),destroyed:false,resizeTimer:0,cursor:null,styleEl:null,clock:0,tray:null,alpha:null,ambient:null};
   state=st;
   if(opts.cursor&&!isTouch&&!reducedMotion){
     var cc=document.createElement('canvas');
@@ -363,7 +322,7 @@ function start(userOpts){
     st.w=w;st.h=h;
     canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
     ctx.setTransform(dpr,0,0,dpr,0,0);
-    st.strokes.length=0;st.particles.length=0;
+    st.strokes.length=0;
     if(st.imgs.full&&st.imgs.full.naturalWidth)layout(st);
     if(!st.reducedMotion)seedAmbient(st);
     if(st.cursor){
@@ -421,7 +380,7 @@ function start(userOpts){
       loadingPortrait=false;
       if(st.destroyed)return;
       st.loadedPortrait=portrait;
-      st.imgs=imgs;st.strokes.length=0;st.particles.length=0;
+      st.imgs=imgs;st.strokes.length=0;
       prepBuffers(st);
       sizeCanvas();
       render(st,0);
