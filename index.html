@@ -21,9 +21,13 @@
       --muted: #B8AEC7;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
+    html {
       min-height: 100%;
       background: radial-gradient(ellipse at 50% 0%, #342744 0%, var(--bg-mid) 38%, var(--bg-deep) 100%);
+    }
+    body {
+      min-height: 100%;
+      background: transparent;
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       line-height: 1.5;
@@ -199,12 +203,12 @@
     }
     .price { font-size: 22px; font-weight: 800; color: var(--text); }
     .hint {
-      position: fixed;
-      left: 50%;
-      bottom: 14px;
-      transform: translateX(-50%);
-      z-index: 25;
-      background: rgba(24, 18, 34, 0.82);
+      position: relative;
+      z-index: 6;
+      width: max-content;
+      max-width: calc(100% - 32px);
+      margin: 0 auto 10px;
+            background: rgba(24, 18, 34, 0.82);
       border: 1px solid rgba(116, 253, 239, 0.28);
       color: var(--cyan-soft);
       font-size: 12px;
@@ -212,6 +216,20 @@
       border-radius: 999px;
       pointer-events: none;
       white-space: nowrap;
+    }
+    .site-foot {
+      position: relative;
+      z-index: 6;
+      text-align: center;
+      padding: 8px 16px 64px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .site-foot a { color: var(--cyan); font-weight: 600; text-decoration: underline; }
+    .site-foot a:focus-visible, a:focus-visible, button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+    @media (max-width: 520px) {
+      .hint { white-space: normal; max-width: calc(100vw - 24px); text-align: center; }
     }
   </style>
 </head>
@@ -234,14 +252,14 @@
       <div class="eyebrow">Valentine's 2027 &middot; Quakertown Local Delivery</div>
       <h1><span>Love Grows.</span> Roses Die.</h1>
       <p>
-        Sweep your mouse across the Red Acre Cabbage trays to harvest the heart-shaped leaves and watch new shoots regrow.
-        Zero clip art &mdash; real brassica cotyledons, grown fresh within 15 miles of Quakertown.
+        A single tray of Red Acre Cabbage sits back in the background. Sweep your mouse across it to harvest the heart-shaped leaves, then watch the shoots slowly grow back. Grown fresh within 15 miles of Quakertown.
       </p>
       <div class="hero-actions">
         <button id="copy-code-btn" class="btn btn-cyan" type="button">Copy Code: BeMyGreen (20% Off)</button>
         <button id="shop-cta-btn" class="btn btn-outline" type="button">Order Doorstep Valentine &mdash; $13.99</button>
       </div>
       <div id="code-toast" class="code-toast" aria-live="polite"></div>
+      <div class="hint">Sweep your mouse across the tray to harvest &middot; shoots regrow in ~7s</div>
     </section>
 
     <section id="shop" class="grid">
@@ -289,7 +307,6 @@
     </section>
   </main>
 
-  <div class="hint">Sweep your mouse across the trays to harvest &middot; shoots regrow in ~7s</div>
 
   <script src="./harvest.js"></script>
   <script>
@@ -299,7 +316,7 @@
       regrowSeconds: 7,
       glow: true,
       placement: 'background',
-      zIndex: 1,
+      zIndex: -1,
       assetBase: './assets/',
       mobileAuto: true
     });
@@ -320,5 +337,6 @@
       });
     });
   </script>
+  <footer class="site-foot">Website by <a href="https://cidrondesigns.com" target="_blank" rel="noopener">Cidron &rarr;</a></footer>
 </body>
 </html>

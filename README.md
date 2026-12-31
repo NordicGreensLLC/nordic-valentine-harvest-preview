@@ -1,18 +1,22 @@
 # Nordic Greens — Valentine's 2027 Mouse-Harvest Effect
 
 Standalone drop-in microgreen tray background effect for **Nordic Greens** (`nordicgreensllc.com`).
-Features photorealistic **Red Acre Cabbage** microgreen sprites (slim purple stems + real heart-shaped green cotyledon leaves) rooted in a dark 1020 soil tray with a subtle cyan T5 grow-light glow.
+Version 3 is one photoreal black seedling tray of Red Acre Cabbage, photographed in perspective, sitting in the lower background behind the page. Sweeping the mouse reveals a matching cut-stubble photo of the same tray; the cut fades and the greens grow back.
 
 ## Files
-- `harvest.js` — standalone zero-dependency script (~20 KB)
-- `assets/*.webp` — 8 alpha-matted photorealistic WebP sprites (~76 KB total), including the scissors cursor
+- `harvest.js` — standalone zero-dependency script
+- `assets/tray-full.webp`, `assets/tray-cut.webp` — the full tray and the harvested tray
+- `assets/leaf-a.webp`, `assets/leaf-b.webp` — photoreal heart leaves that fly off when cut
+- `assets/scissors.webp` — scissors cursor
 - `index.html` — private dark-purple storefront preview (`noindex`)
 
 ## API
 ```js
 NordicHarvest.start({
   heightVh: 70,           // Tray background height in vh (lower ~70% of the viewport)
-  density: 1,             // Sprout density multiplier
+  density: 1,             // Accepted for compatibility; the single tray ignores it
+  opacity: 0.92,          // Tray opacity, so page content stays easy to read
+  trayScale: 1,           // Tray size multiplier
   regrowSeconds: 7,       // Seconds for new shoots to emerge & unfold
   glow: true,             // Subtle cyan T5 LED grow-light wash
   zIndex: 0,              // CSS z-index (default 0 for background, 30 for overlay)
