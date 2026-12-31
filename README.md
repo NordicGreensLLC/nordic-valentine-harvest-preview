@@ -1,7 +1,7 @@
 # Nordic Greens — Valentine's 2027 Mouse-Harvest Effect
 
 Standalone drop-in microgreen tray background effect for **Nordic Greens** (`nordicgreensllc.com`).
-Version 7 is one photoreal heart-shaped black seedling tray of Red Acre Cabbage, with its natural purple stems and green heart-shaped leaves, viewed from about 40 degrees above and lying in the lower background in perspective. It is centered horizontally along the bottom. Its width is close to the full viewport, unless the height requires a smaller uniform scale so the whole heart remains visible with a small margin. Soft pink hearts drift slowly behind the tray. The tray and the hearts both stay behind the page content. The same images are used on desktop and phones. Sweeping the mouse reveals a matching cut-stubble photo of the same tray; the cut fades and the greens grow back.
+Version 8 is one photoreal heart-shaped black seedling tray of Red Acre Cabbage, with its natural purple stems and green heart-shaped leaves, viewed from about 40 degrees above and lying in the lower background in perspective. It is centered horizontally along the bottom. Its width spans the viewport, unless the height requires a smaller uniform scale so the whole heart remains visible with a small margin. Soft pink hearts drift slowly behind the tray. The tray and the hearts both stay behind the page content. The same images are used on desktop and phones. Sweeping the mouse reveals a matching cut-stubble photo of the same tray; the cut fades and the greens grow back.
 
 ## Files
 - `harvest.js` — standalone zero-dependency script

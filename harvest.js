@@ -1,6 +1,6 @@
 (function(root){
 'use strict';
-/* Nordic Greens Valentine harvest, v7.
+/* Nordic Greens Valentine harvest, v8.
    One photoreal Red Acre Cabbage tray lies in perspective across the lower
    background. The whole heart is centered near the bottom and always fits inside the viewport. Sweeping the mouse reveals the matching
    cut-stubble photo through a mask; the mask fades and the tray regrows.
@@ -18,7 +18,7 @@ function loadImages(base,portrait,cb){
     var im=new Image();im.decoding='async';
     function finish(){if(++done===keys.length)cb(imgs)}
     im.onload=finish;im.onerror=finish;
-    im.src=b+files[k]+'?v=7';imgs[k]=im;
+    im.src=b+files[k]+'?v=8';imgs[k]=im;
   });
 }
 function makeCanvas(w,h){
@@ -28,15 +28,15 @@ function makeCanvas(w,h){
 }
 function layout(st){
   var im=st.imgs.full;
-  var iw=im&&im.naturalWidth?im.naturalWidth:1217;
-  var ih=im&&im.naturalHeight?im.naturalHeight:490;
+  var iw=im&&im.naturalWidth?im.naturalWidth:970;
+  var ih=im&&im.naturalHeight?im.naturalHeight:365;
   var aspect=iw/ih;
   var w=st.w,h=st.h;
   if(st.opts.fit!=='lower'&&st.opts.fit!=='screen'){
     // Uniform scaling, keeping the whole heart visible with a small margin.
     var bottom=Math.min(Math.max(8,h*0.025),h*0.1);
     var top=Math.min(Math.max(12,h*0.055),h*0.1);
-    var side=Math.min(8,w*0.02);
+    var side=0;
     var ww=Math.min(w-2*side,(h-bottom-top)*aspect),wh=ww/aspect;
     st.tray={dx:(w-ww)/2,dy:h-wh-bottom,dw:ww,dh:wh,iw:iw,ih:ih};
     return;
